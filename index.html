@@ -1,0 +1,1131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Day 9 of Python</title>
+<style>
+  :root {
+    --navy: #0f1f3d;
+    --navy-mid: #162847;
+    --navy-light: #1e3a5f;
+    --gold: #c9a84c;
+    --gold-light: #e8c96a;
+    --white: #f7f8fa;
+    --text: #d0daea;
+    --muted: #8fa3be;
+    --code-bg: #0a1628;
+    --code-border: #1e3a5f;
+    --correct: #2ecc71;
+    --wrong: #e74c3c;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Times New Roman', Times, serif;
+    background: var(--navy);
+    color: var(--text);
+    min-height: 100vh;
+    line-height: 1.75;
+  }
+
+  /* ── HEADER ── */
+  header {
+    background: linear-gradient(135deg, #0a1628 0%, var(--navy-light) 100%);
+    border-bottom: 2px solid var(--gold);
+    padding: 2.5rem 2rem 2rem;
+    text-align: center;
+  }
+
+  header .badge {
+    display: inline-block;
+    background: var(--gold);
+    color: var(--navy);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    padding: 0.3rem 1rem;
+    border-radius: 2px;
+    margin-bottom: 1rem;
+    font-family: Arial, sans-serif;
+  }
+
+  header h1 {
+    font-size: clamp(1.8rem, 5vw, 3rem);
+    font-weight: 700;
+    color: var(--white);
+    letter-spacing: 0.02em;
+    margin-bottom: 0.5rem;
+  }
+
+  header h1 span { color: var(--gold); }
+
+  header p {
+    color: var(--muted);
+    font-size: 1rem;
+    max-width: 600px;
+    margin: 0 auto;
+  }
+
+  /* ── NAV TABS ── */
+  nav.tabs {
+    display: flex;
+    justify-content: center;
+    gap: 0;
+    background: var(--navy-mid);
+    border-bottom: 1px solid var(--code-border);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  nav.tabs::-webkit-scrollbar { display: none; }
+
+  nav.tabs button {
+    background: none;
+    border: none;
+    color: var(--muted);
+    padding: 1rem 1.5rem;
+    font-family: 'Times New Roman', Times, serif;
+    font-size: 0.95rem;
+    cursor: pointer;
+    border-bottom: 3px solid transparent;
+    white-space: nowrap;
+    transition: color 0.2s, border-color 0.2s;
+  }
+
+  nav.tabs button.active {
+    color: var(--gold);
+    border-bottom-color: var(--gold);
+  }
+
+  nav.tabs button:hover:not(.active) { color: var(--white); }
+
+  /* ── MAIN LAYOUT ── */
+  main {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 2.5rem 1.5rem 4rem;
+  }
+
+  .section { display: none; }
+  .section.active { display: block; }
+
+  /* ── TOPIC CARD ── */
+  .card {
+    background: var(--navy-mid);
+    border: 1px solid var(--code-border);
+    border-radius: 8px;
+    padding: 2rem;
+    margin-bottom: 2rem;
+  }
+
+  .card-title {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--gold);
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+  }
+
+  .card-title .num {
+    background: var(--gold);
+    color: var(--navy);
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.8rem;
+    font-weight: 700;
+    flex-shrink: 0;
+    font-family: Arial, sans-serif;
+  }
+
+  .card p {
+    color: var(--text);
+    font-size: 1rem;
+    margin-bottom: 0.85rem;
+  }
+
+  .card p:last-child { margin-bottom: 0; }
+
+  /* ── CODE BLOCK ── */
+  .code-wrap {
+    background: var(--code-bg);
+    border: 1px solid var(--code-border);
+    border-left: 3px solid var(--gold);
+    border-radius: 6px;
+    padding: 1.2rem 1.4rem;
+    margin: 1rem 0;
+    overflow-x: auto;
+  }
+
+  .code-wrap pre {
+    font-family: 'Courier New', Courier, monospace;
+    font-size: 0.88rem;
+    color: #a8d4ff;
+    line-height: 1.6;
+    white-space: pre;
+  }
+
+  .code-label {
+    font-family: Arial, sans-serif;
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--gold);
+    margin-bottom: 0.4rem;
+    font-weight: 700;
+  }
+
+  .output-wrap {
+    background: #091220;
+    border: 1px solid #1a3050;
+    border-radius: 6px;
+    padding: 0.9rem 1.2rem;
+    margin-top: 0.5rem;
+  }
+
+  .output-wrap pre {
+    font-family: 'Courier New', Courier, monospace;
+    font-size: 0.88rem;
+    color: #7ec88a;
+    line-height: 1.5;
+  }
+
+  /* ── LIST INSIDE CARD ── */
+  .info-list {
+    list-style: none;
+    padding: 0;
+    margin-top: 0.5rem;
+  }
+
+  .info-list li {
+    padding: 0.4rem 0 0.4rem 1.2rem;
+    position: relative;
+    color: var(--text);
+    font-size: 1rem;
+  }
+
+  .info-list li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.85rem;
+    width: 6px;
+    height: 6px;
+    background: var(--gold);
+    border-radius: 50%;
+  }
+
+  /* ── SECTION HEADING ── */
+  .section-heading {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--white);
+    margin-bottom: 1.8rem;
+    padding-bottom: 0.7rem;
+    border-bottom: 1px solid var(--code-border);
+  }
+
+  /* ── QUIZ ── */
+  #quiz-container { padding-bottom: 2rem; }
+
+  .quiz-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 2rem;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+
+  .quiz-header h2 {
+    font-size: 1.4rem;
+    color: var(--white);
+  }
+
+  .btn-refresh {
+    background: var(--gold);
+    color: var(--navy);
+    border: none;
+    padding: 0.55rem 1.3rem;
+    font-family: 'Times New Roman', Times, serif;
+    font-size: 0.9rem;
+    font-weight: 700;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.15s;
+  }
+
+  .btn-refresh:hover { background: var(--gold-light); transform: translateY(-1px); }
+
+  .question-block {
+    background: var(--navy-mid);
+    border: 1px solid var(--code-border);
+    border-radius: 8px;
+    padding: 1.6rem;
+    margin-bottom: 1.6rem;
+    transition: border-color 0.3s;
+  }
+
+  .question-block.answered-correct { border-color: var(--correct); }
+  .question-block.answered-wrong { border-color: var(--wrong); }
+
+  .question-text {
+    font-size: 1.05rem;
+    color: var(--white);
+    font-weight: 600;
+    margin-bottom: 1.1rem;
+  }
+
+  .options { display: flex; flex-direction: column; gap: 0.6rem; }
+
+  .option-btn {
+    background: var(--code-bg);
+    border: 1px solid var(--code-border);
+    color: var(--text);
+    padding: 0.7rem 1rem;
+    border-radius: 5px;
+    text-align: left;
+    cursor: pointer;
+    font-family: 'Times New Roman', Times, serif;
+    font-size: 0.97rem;
+    transition: background 0.2s, border-color 0.2s, color 0.2s;
+  }
+
+  .option-btn:hover:not(:disabled) {
+    background: var(--navy-light);
+    border-color: var(--gold);
+    color: var(--white);
+  }
+
+  .option-btn.correct {
+    background: rgba(46,204,113,0.15);
+    border-color: var(--correct);
+    color: var(--correct);
+  }
+
+  .option-btn.wrong {
+    background: rgba(231,76,60,0.15);
+    border-color: var(--wrong);
+    color: var(--wrong);
+  }
+
+  .option-btn:disabled { cursor: default; }
+
+  .feedback {
+    margin-top: 0.8rem;
+    font-size: 0.9rem;
+    font-style: italic;
+    min-height: 1.2em;
+  }
+
+  .feedback.correct-fb { color: var(--correct); }
+  .feedback.wrong-fb { color: var(--wrong); }
+
+  /* ── SCORE BAR ── */
+  #score-summary {
+    background: var(--navy-mid);
+    border: 1px solid var(--gold);
+    border-radius: 8px;
+    padding: 1.4rem;
+    text-align: center;
+    display: none;
+  }
+
+  #score-summary h3 { color: var(--gold); font-size: 1.1rem; margin-bottom: 0.4rem; }
+  #score-summary p { font-size: 1rem; color: var(--text); }
+
+  /* ── FOOTER ── */
+  footer {
+    text-align: center;
+    padding: 1.5rem;
+    color: var(--muted);
+    font-size: 0.82rem;
+    border-top: 1px solid var(--code-border);
+    font-family: Arial, sans-serif;
+  }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 600px) {
+    .card { padding: 1.3rem; }
+    nav.tabs button { padding: 0.85rem 1rem; font-size: 0.88rem; }
+    main { padding: 1.5rem 1rem 3rem; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="badge">Day 9 of Python</div>
+  <h1>Python <span>Advanced Functions</span></h1>
+  <p>Nested Functions, Closures, Higher-Order Functions, map, filter, Lambda</p>
+</header>
+
+<nav class="tabs">
+  <button class="active" onclick="showTab('nested')">Nested Functions</button>
+  <button onclick="showTab('closures')">Closures</button>
+  <button onclick="showTab('hof')">Higher-Order Functions</button>
+  <button onclick="showTab('map-filter')">map and filter</button>
+  <button onclick="showTab('lambda')">Lambda</button>
+  <button onclick="showTab('combined')">Combined Usage</button>
+  <button onclick="showTab('quiz')">Quiz</button>
+</nav>
+
+<main>
+
+  <!-- ── NESTED FUNCTIONS ── -->
+  <div id="nested" class="section active">
+    <p class="section-heading">Nested Functions in Python</p>
+
+    <div class="card">
+      <div class="card-title"><span class="num">1</span> What are Nested Functions</div>
+      <p>A nested function is a function defined inside another function. It helps organise code, improve readability, and limit the scope of helper logic.</p>
+      <p>A nested function can read variables from its enclosing outer function. This ability is called a closure. Even after the outer function finishes, the inner function remembers those values.</p>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="num">2</span> Basic Syntax</div>
+      <div class="code-label">Code</div>
+      <div class="code-wrap"><pre>def outer_function():
+    def inner_function():
+        print("This is the inner function")
+    inner_function()
+
+outer_function()</pre></div>
+      <div class="code-label" style="margin-top:0.8rem">Output</div>
+      <div class="output-wrap"><pre>This is the inner function</pre></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="num">3</span> Accessing Outer Variables</div>
+      <p>The inner function can read any variable defined in the outer function without any special keyword.</p>
+      <div class="code-label">Code</div>
+      <div class="code-wrap"><pre>def outer_function():
+    message = "Hello, Python!"
+    def inner_function():
+        print(message)  # reads from outer function
+    inner_function()
+
+outer_function()</pre></div>
+      <div class="code-label" style="margin-top:0.8rem">Output</div>
+      <div class="output-wrap"><pre>Hello, Python!</pre></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="num">4</span> Modifying with global</div>
+      <p>By default an inner function cannot change an outer variable. Use <code style="color:var(--gold)">global</code> to modify a variable that belongs to the global scope.</p>
+      <div class="code-label">Code</div>
+      <div class="code-wrap"><pre>x = 5
+
+def outer_function():
+    def inner_function():
+        global x
+        x = x + 10
+        print("Inner:", x)
+    inner_function()
+
+outer_function()
+print("Global:", x)</pre></div>
+      <div class="code-label" style="margin-top:0.8rem">Output</div>
+      <div class="output-wrap"><pre>Inner: 15
+Global: 15</pre></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="num">5</span> Modifying with nonlocal</div>
+      <p>Use <code style="color:var(--gold)">nonlocal</code> to modify a variable that lives in the immediately enclosing outer function.</p>
+      <div class="code-label">Code</div>
+      <div class="code-wrap"><pre>def outer_function():
+    count = 10
+    def inner_function():
+        nonlocal count
+        count = count + 5
+        print("Inner:", count)
+    inner_function()
+    print("Outer:", count)
+
+outer_function()</pre></div>
+      <div class="code-label" style="margin-top:0.8rem">Output</div>
+      <div class="output-wrap"><pre>Inner: 15
+Outer: 15</pre></div>
+    </div>
+  </div>
+
+
+  <!-- CLOSURES -->
+  <div id="closures" class="section">
+    <p class="section-heading">Closures</p>
+
+    <div class="card">
+      <div class="card-title"><span class="num">1</span> What is a Closure</div>
+      <p>A closure is a nested function that remembers variables from its enclosing outer scope even after the outer function has finished executing. The inner function carries those values with it wherever it goes.</p>
+      <p>Three conditions must hold for a closure to form: there must be a nested function, the nested function must refer to a variable from the outer function, and the outer function must return the inner function.</p>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="num">2</span> A Simple Closure</div>
+      <div class="code-label">Code</div>
+      <div class="code-wrap"><pre>def make_greeting(name):
+    def greet():
+        print("Hello,", name)   # name is remembered
+    return greet
+
+greet_alice = make_greeting("Alice")
+greet_alice()   # outer function is long finished
+
+greet_bob = make_greeting("Bob")
+greet_bob()</pre></div>
+      <div class="code-label" style="margin-top:.8rem">Output</div>
+      <div class="output-wrap"><pre>Hello, Alice
+Hello, Bob</pre></div>
+      <p style="margin-top:.9rem"><code>make_greeting</code> has already returned, yet <code>greet_alice</code> still knows the value "Alice". That is the closure at work.</p>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="num">3</span> Closure as a Counter</div>
+      <p>Closures are used to create functions that maintain private state without needing a class.</p>
+      <div class="code-label">Code</div>
+      <div class="code-wrap"><pre>def make_counter():
+    count = 0
+    def increment():
+        nonlocal count
+        count = count + 1
+        print("Count:", count)
+    return increment
+
+counter = make_counter()
+counter()
+counter()
+counter()</pre></div>
+      <div class="code-label" style="margin-top:.8rem">Output</div>
+      <div class="output-wrap"><pre>Count: 1
+Count: 2
+Count: 3</pre></div>
+      <p style="margin-top:.9rem">Each call updates the same private <code>count</code>. The state cannot be accessed or changed from outside.</p>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="num">4</span> Closure with Arguments</div>
+      <p>The outer function can accept arguments that become part of the closure data. Different calls to the outer function produce separate closures, each with their own copy of the data.</p>
+      <div class="code-label">Code</div>
+      <div class="code-wrap"><pre>def multiplier(factor):
+    def multiply(number):
+        return number * factor
+    return multiply
+
+double = multiplier(2)
+triple = multiplier(3)
+
+print(double(5))
+print(triple(5))</pre></div>
+      <div class="code-label" style="margin-top:.8rem">Output</div>
+      <div class="output-wrap"><pre>10
+15</pre></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="num">5</span> Why Use Closures</div>
+      <ul class="info-list">
+        <li>They avoid the overhead of defining a full class just to hold one piece of state</li>
+        <li>They create factory functions that generate customised behaviour at runtime</li>
+        <li>They encapsulate data privately, preventing accidental modification from outside</li>
+        <li>They are the foundation of Python decorators</li>
+      </ul>
+      <div class="note-box" style="margin-top:1rem"><strong>Inspect a closure</strong> — You can see what a closure holds using <code>fn.__closure__[0].cell_contents</code>.</div>
+    </div>
+  </div>
+
+
+    <div class="card">
+      <div class="card-title"><span class="num">6</span> Comparison: global vs nonlocal</div>
+      <table class="compare-table">
+        <tr><th>Aspect</th><th>global</th><th>nonlocal</th></tr>
+        <tr><td>Scope targeted</td><td>Module-level scope</td><td>Immediately enclosing function</td></tr>
+        <tr><td>When to use</td><td>Variable declared at top of file</td><td>Variable in the outer function</td></tr>
+        <tr><td>Works without nesting</td><td>Yes</td><td>No, requires enclosing function</td></tr>
+        <tr><td>Common use case</td><td>Counters or flags shared across functions</td><td>Closures and factory functions</td></tr>
+      </table>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="num">7</span> Scope Lookup: LEGB Rule</div>
+      <p>When Python encounters a name inside a function, it searches in this order until it finds the name or raises a NameError:</p>
+      <table class="compare-table">
+        <tr><th>Letter</th><th>Scope</th><th>What it covers</th></tr>
+        <tr><td>L</td><td>Local</td><td>Variables defined in the current function</td></tr>
+        <tr><td>E</td><td>Enclosing</td><td>Variables in any outer function (enables closures)</td></tr>
+        <tr><td>G</td><td>Global</td><td>Variables at the module level</td></tr>
+        <tr><td>B</td><td>Built-in</td><td>Names built into Python such as print, len, range</td></tr>
+      </table>
+      <div class="note-box" style="margin-top:1rem"><strong>Tip</strong> — Nested functions exploit the E (Enclosing) level of LEGB to read outer variables without any special keyword.</div>
+    </div>
+  </div>
+
+  <!-- ── HIGHER ORDER FUNCTIONS ── -->
+  <div id="hof" class="section">
+    <p class="section-heading">Higher-Order Functions</p>
+
+    <div class="card">
+      <div class="card-title"><span class="num">1</span> What are Higher-Order Functions</div>
+      <p>A higher-order function is one that does at least one of the following: takes another function as an argument, or returns a function as its result.</p>
+      <p>Python treats functions as first-class objects. This means a function can be stored in a variable, passed as an argument, or returned from another function, just like a number or string.</p>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="num">2</span> Function as an Argument</div>
+      <p>You can pass a function into another function and use it there.</p>
+      <div class="code-label">Code</div>
+      <div class="code-wrap"><pre>def apply_operation(func, x, y):
+    return func(x, y)
+
+def add(a, b):
+    return a + b
+
+def multiply(a, b):
+    return a * b
+
+print(apply_operation(add, 5, 3))
+print(apply_operation(multiply, 5, 3))</pre></div>
+      <div class="code-label" style="margin-top:0.8rem">Output</div>
+      <div class="output-wrap"><pre>8
+15</pre></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="num">3</span> Function Returning Another Function</div>
+      <p>When a function returns another function, the returned function often uses the concept of a closure to remember values from the outer scope.</p>
+      <ul class="info-list">
+        <li>The outer function creates the inner function</li>
+        <li>It returns the inner function itself, not its result</li>
+        <li>The returned function can be stored in a variable and called later</li>
+      </ul>
+      <div class="code-label" style="margin-top:1rem">Structure</div>
+      <div class="code-wrap"><pre>def outer_function():
+    def inner_function():
+        print("Hello")
+    return inner_function
+
+my_func = outer_function()
+my_func()</pre></div>
+    </div>
+  </div>
+
+
+    <div class="card">
+      <div class="card-title"><span class="num">5</span> Practical Example: Validator Factory</div>
+      <p>A common real-world use is building validation functions dynamically based on runtime parameters.</p>
+      <div class="code-label">Code</div>
+      <div class="code-wrap"><pre>def make_range_validator(low, high):
+    def validate(value):
+        return low <= value <= high
+    return validate
+
+is_adult = make_range_validator(18, 120)
+is_teen  = make_range_validator(13, 17)
+
+print(is_adult(25))
+print(is_teen(25))
+print(is_teen(15))</pre></div>
+      <div class="code-label" style="margin-top:.8rem">Output</div>
+      <div class="output-wrap"><pre>True
+False
+True</pre></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="num">6</span> Function Pipeline</div>
+      <p>You can apply a list of functions in sequence, feeding the result of one as input to the next.</p>
+      <div class="code-label">Code</div>
+      <div class="code-wrap"><pre>def pipeline(value, *funcs):
+    for func in funcs:
+        value = func(value)
+    return value
+
+result = pipeline(
+    5,
+    lambda x: x * 2,    # 10
+    lambda x: x + 3,    # 13
+    lambda x: x ** 2    # 169
+)
+print(result)</pre></div>
+      <div class="code-label" style="margin-top:.8rem">Output</div>
+      <div class="output-wrap"><pre>169</pre></div>
+    </div>
+  </div>
+
+  <!-- ── MAP AND FILTER ── -->
+  <div id="map-filter" class="section">
+    <p class="section-heading">Built-in Higher-Order Functions</p>
+
+    <div class="card">
+      <div class="card-title"><span class="num">1</span> Overview</div>
+      <p>Python provides built-in higher-order functions that work on sequences like lists and tuples. They let you write clean, short, readable code without explicit loops.</p>
+      <p>The two most commonly used are map() and filter().</p>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="num">2</span> map() — Transform Every Element</div>
+      <p>map() applies a given function to every item in an iterable and returns a new iterable containing the transformed values. Think of it as "change everything".</p>
+      <div class="code-label">Syntax</div>
+      <div class="code-wrap"><pre>map(function, iterable)</pre></div>
+      <ul class="info-list">
+        <li>function is the operation to apply</li>
+        <li>iterable can be a list, tuple, and so on</li>
+      </ul>
+      <div class="code-label" style="margin-top:1rem">Example</div>
+      <div class="code-wrap"><pre>numbers = [1, 2, 3]
+
+def square(x):
+    return x * x
+
+result = list(map(square, numbers))
+print(result)</pre></div>
+      <p style="margin-top:0.7rem;color:var(--muted);font-size:0.9rem">Python applies square(1) = 1, square(2) = 4, square(3) = 9</p>
+      <div class="code-label" style="margin-top:0.5rem">Output</div>
+      <div class="output-wrap"><pre>[1, 4, 9]</pre></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="num">3</span> filter() — Select Specific Elements</div>
+      <p>filter() selects only elements that pass a condition. The function you provide must return True or False. Think of it as "keep or remove".</p>
+      <div class="code-label">Syntax</div>
+      <div class="code-wrap"><pre>filter(function, iterable)</pre></div>
+      <ul class="info-list">
+        <li>True means keep the item</li>
+        <li>False means remove the item</li>
+      </ul>
+      <div class="code-label" style="margin-top:1rem">Example</div>
+      <div class="code-wrap"><pre>numbers = [1, 2, 3, 4, 5]
+
+def is_even(x):
+    return x % 2 == 0
+
+result = list(filter(is_even, numbers))
+print(result)</pre></div>
+      <p style="margin-top:0.7rem;color:var(--muted);font-size:0.9rem">1 removed, 2 kept, 3 removed, 4 kept, 5 removed</p>
+      <div class="code-label" style="margin-top:0.5rem">Output</div>
+      <div class="output-wrap"><pre>[2, 4]</pre></div>
+    </div>
+  </div>
+
+  <!-- ── LAMBDA ── -->
+  <div id="lambda" class="section">
+    <p class="section-heading">Lambda Functions</p>
+
+    <div class="card">
+      <div class="card-title"><span class="num">1</span> What is a Lambda Function</div>
+      <p>A lambda function is a small, anonymous function written in a single line, used for simple operations. Unlike a function created with def, it does not need a name and is mainly used when the function is very short and used only once or temporarily.</p>
+      <div class="code-label">Syntax</div>
+      <div class="code-wrap"><pre>lambda arguments: expression</pre></div>
+      <ul class="info-list">
+        <li>arguments are the inputs to the function</li>
+        <li>expression is a single operation whose result is automatically returned</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="num">2</span> Key Characteristics</div>
+      <ul class="info-list">
+        <li>It is anonymous, meaning no function name is required</li>
+        <li>It is written in one line only</li>
+        <li>It can take any number of arguments</li>
+        <li>It can only contain one expression</li>
+        <li>The result of the expression is automatically returned</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="num">3</span> Simple Example</div>
+      <div class="code-label">Code</div>
+      <div class="code-wrap"><pre>square = lambda x: x * x
+print(square(5))</pre></div>
+      <div class="code-label" style="margin-top:0.8rem">Output</div>
+      <div class="output-wrap"><pre>25</pre></div>
+      <p style="margin-top:0.9rem">Lambda functions pair naturally with map() and filter() for compact, readable one-liners.</p>
+    </div>
+  </div>
+
+
+  <!-- COMBINED USAGE -->
+  <div id="combined" class="section">
+    <p class="section-heading">Combining Everything Together</p>
+
+    <div class="card">
+      <div class="card-title"><span class="num">1</span> Lambda with map</div>
+      <p>Using lambda inside map removes the need to define a separate named function for simple transformations.</p>
+      <div class="code-label">Code</div>
+      <div class="code-wrap"><pre>numbers = [1, 2, 3, 4, 5]
+cubed = list(map(lambda x: x ** 3, numbers))
+print(cubed)</pre></div>
+      <div class="output-wrap"><pre>[1, 8, 27, 64, 125]</pre></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="num">2</span> Lambda with filter</div>
+      <div class="code-label">Code</div>
+      <div class="code-wrap"><pre>numbers = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+greater = list(filter(lambda x: x > 5, numbers))
+print(greater)</pre></div>
+      <div class="output-wrap"><pre>[6, 7, 8, 9, 10]</pre></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="num">3</span> Chaining filter and map</div>
+      <p>Apply filter first to select elements, then map to transform each selected element.</p>
+      <div class="code-label">Code</div>
+      <div class="code-wrap"><pre>numbers = [1, 2, 3, 4, 5, 6]
+
+result = list(map(lambda x: x ** 2,
+                  filter(lambda x: x % 2 == 0, numbers)))
+print(result)</pre></div>
+      <div class="code-label" style="margin-top:.8rem">Output</div>
+      <div class="output-wrap"><pre>[4, 16, 36]</pre></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="num">4</span> Closure Inside a HOF</div>
+      <p>A higher-order function can return a closure that wraps both map and the captured exponent value.</p>
+      <div class="code-label">Code</div>
+      <div class="code-wrap"><pre>def make_power_mapper(exponent):
+    def mapper(numbers):
+        return list(map(lambda x: x ** exponent, numbers))
+    return mapper
+
+square_all = make_power_mapper(2)
+cube_all   = make_power_mapper(3)
+
+print(square_all([1, 2, 3, 4]))
+print(cube_all([1, 2, 3, 4]))</pre></div>
+      <div class="code-label" style="margin-top:.8rem">Output</div>
+      <div class="output-wrap"><pre>[1, 4, 9, 16]
+[1, 8, 27, 64]</pre></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="num">5</span> Real World: Grading System</div>
+      <p>A practical example that combines higher-order functions and lambda to build a flexible grading pipeline.</p>
+      <div class="code-label">Code</div>
+      <div class="code-wrap"><pre>scores = [45, 72, 88, 55, 91, 38, 67]
+
+passing = list(filter(lambda s: s >= 50, scores))
+
+def score_to_grade(score):
+    if score >= 90: return "A"
+    elif score >= 75: return "B"
+    elif score >= 60: return "C"
+    else: return "D"
+
+grades = list(map(score_to_grade, passing))
+print("Passing scores:", passing)
+print("Grades:", grades)</pre></div>
+      <div class="code-label" style="margin-top:.8rem">Output</div>
+      <div class="output-wrap"><pre>Passing scores: [72, 88, 55, 91, 67]
+Grades: ['C', 'B', 'D', 'A', 'C']</pre></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="num">6</span> Quick Reference Summary</div>
+      <table class="compare-table">
+        <tr><th>Concept</th><th>Key idea</th><th>How to write it</th></tr>
+        <tr><td>Nested function</td><td>Function inside a function</td><td>def inside def</td></tr>
+        <tr><td>Closure</td><td>Inner function remembers outer variables</td><td>nonlocal, return inner</td></tr>
+        <tr><td>Higher-order function</td><td>Takes or returns a function</td><td>Custom def or built-in</td></tr>
+        <tr><td>map()</td><td>Transform every element</td><td>map(fn, iterable)</td></tr>
+        <tr><td>filter()</td><td>Keep elements passing a test</td><td>filter(fn, iterable)</td></tr>
+        <tr><td>Lambda</td><td>Anonymous one-line function</td><td>lambda args: expression</td></tr>
+      </table>
+    </div>
+  </div>
+
+
+    <div class="card">
+      <div class="card-title"><span class="num">4</span> Lambda with sorted()</div>
+      <p>Lambda is commonly used as the <code>key</code> argument in <code>sorted()</code> to define custom sort logic inline.</p>
+      <div class="code-label">Code</div>
+      <div class="code-wrap"><pre>students = [("Alice", 88), ("Bob", 72), ("Carol", 95)]
+
+by_score = sorted(students, key=lambda s: s[1])
+print(by_score)
+
+by_name = sorted(students, key=lambda s: s[0])
+print(by_name)</pre></div>
+      <div class="code-label" style="margin-top:.8rem">Output</div>
+      <div class="output-wrap"><pre>[('Bob', 72), ('Alice', 88), ('Carol', 95)]
+[('Alice', 88), ('Bob', 72), ('Carol', 95)]</pre></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="num">5</span> Lambda with Conditional Expression</div>
+      <div class="code-label">Code</div>
+      <div class="code-wrap"><pre>classify = lambda x: "positive" if x > 0 else "zero" if x == 0 else "negative"
+print(classify(5))
+print(classify(0))
+print(classify(-3))</pre></div>
+      <div class="code-label" style="margin-top:.8rem">Output</div>
+      <div class="output-wrap"><pre>positive
+zero
+negative</pre></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="num">6</span> When to Use Lambda vs def</div>
+      <ul class="info-list">
+        <li>Use lambda when the logic fits in one expression and is used only once</li>
+        <li>Use def when the logic needs more than one line or will be reused</li>
+        <li>Use def when the function needs a docstring for documentation</li>
+        <li>Avoid overly complex lambdas since they reduce readability</li>
+      </ul>
+      <div class="note-box" style="margin-top:1rem"><strong>Rule of thumb</strong> — If you cannot read the lambda in one glance, write it as a named def function instead.</div>
+    </div>
+  </div>
+
+  <!-- ── QUIZ ── -->
+  <div id="quiz" class="section">
+    <div class="quiz-header">
+      <h2>Test Your Understanding</h2>
+      <button class="btn-refresh" onclick="loadQuiz()">Refresh Questions</button>
+    </div>
+    <div id="quiz-container"></div>
+    <div id="score-summary">
+      <h3>Your Score</h3>
+      <p id="score-text"></p>
+    </div>
+  </div>
+
+</main>
+
+<footer>Day 9 of Python &nbsp;|&nbsp; Nested Functions, Closures, HOF, map, filter, Lambda</footer>
+
+<script>
+  /* ── TAB SWITCHING ── */
+  function showTab(id) {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('nav.tabs button').forEach(b => b.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    const buttons = document.querySelectorAll('nav.tabs button');
+    const order = ['nested','closures','hof','map-filter','lambda','combined','quiz'];
+    buttons[order.indexOf(id)].classList.add('active');
+    if (id === 'quiz') loadQuiz();
+  }
+
+  /* ── QUESTION BANK ── */
+  const allQuestions = [
+    {
+      q: "What is a nested function in Python?",
+      opts: ["A function that calls itself", "A function defined inside another function", "A function with no return value", "A function stored in a list"],
+      ans: 1,
+      fb: "A nested function is defined inside another function and can access the outer function's variables."
+    },
+    {
+      q: "Which keyword allows an inner function to modify a variable in the immediately enclosing outer function?",
+      opts: ["global", "nonlocal", "outer", "local"],
+      ans: 1,
+      fb: "nonlocal is used to modify a variable from the enclosing (outer) function scope."
+    },
+    {
+      q: "Which keyword allows a nested function to modify a global variable?",
+      opts: ["nonlocal", "extern", "global", "shared"],
+      ans: 2,
+      fb: "The global keyword allows a function to read and modify a variable in the global scope."
+    },
+    {
+      q: "What is a closure in Python?",
+      opts: ["A function that closes files", "A function that can access variables from its enclosing scope even after that scope has ended", "A function with no arguments", "A function inside a class"],
+      ans: 1,
+      fb: "A closure is when an inner function remembers variables from its outer function even after the outer function has finished."
+    },
+    {
+      q: "What is a higher-order function?",
+      opts: ["A function with many lines of code", "A function that runs faster", "A function that takes another function as argument or returns one", "A function defined at the top of a file"],
+      ans: 2,
+      fb: "A higher-order function either takes a function as an argument or returns a function as a result."
+    },
+    {
+      q: "What does map() do in Python?",
+      opts: ["Applies a function to every element in an iterable", "Filters elements from a list", "Creates a dictionary from two lists", "Sorts a list"],
+      ans: 0,
+      fb: "map() applies the given function to every item in the iterable and returns the transformed values."
+    },
+    {
+      q: "What does filter() return when the function returns False for an element?",
+      opts: ["It keeps the element", "It raises an error", "It removes the element", "It returns None"],
+      ans: 2,
+      fb: "filter() removes elements for which the function returns False and keeps those where it returns True."
+    },
+    {
+      q: "Which of the following is a lambda function that squares a number?",
+      opts: ["def square(x): return x*x", "lambda x: x * x", "function(x) => x*x", "square = (x) -> x*x"],
+      ans: 1,
+      fb: "Lambda syntax is: lambda arguments: expression. So lambda x: x * x is correct."
+    },
+    {
+      q: "How many expressions can a lambda function contain?",
+      opts: ["As many as needed", "Two", "Only one", "None"],
+      ans: 2,
+      fb: "A lambda function can only contain a single expression. Use def for more complex logic."
+    },
+    {
+      q: "Can a nested function access the outer function's variables without any special keyword?",
+      opts: ["No, it always needs nonlocal", "Yes, it can read them directly", "Only if they are global", "Only with the global keyword"],
+      ans: 1,
+      fb: "An inner function can read outer function variables directly. Only modification requires nonlocal or global."
+    },
+    {
+      q: "What will list(map(lambda x: x+1, [1,2,3])) return?",
+      opts: ["[1, 2, 3]", "[2, 3, 4]", "[0, 1, 2]", "[1, 4, 9]"],
+      ans: 1,
+      fb: "lambda x: x+1 adds 1 to each element, so [1,2,3] becomes [2,3,4]."
+    },
+    {
+      q: "What does filter(lambda x: x > 2, [1,2,3,4]) return when converted to a list?",
+      opts: ["[1, 2]", "[3, 4]", "[1, 2, 3, 4]", "[2, 3, 4]"],
+      ans: 1,
+      fb: "Only elements greater than 2 pass the filter, so the result is [3, 4]."
+    },
+    {
+      q: "Which statement about lambda functions is correct?",
+      opts: ["They must have a name", "They can span multiple lines", "They are anonymous and written in one line", "They cannot take any arguments"],
+      ans: 2,
+      fb: "Lambda functions are anonymous (no name needed) and written in a single line."
+    },
+    {
+      q: "What does apply_operation(add, 5, 3) return if add returns a + b?",
+      opts: ["15", "2", "8", "53"],
+      ans: 2,
+      fb: "add(5, 3) returns 5 + 3 which equals 8."
+    },
+    {
+      q: "When a function returns another function, what concept is commonly involved?",
+      opts: ["Recursion", "Closure", "Polymorphism", "Inheritance"],
+      ans: 1,
+      fb: "When an inner function is returned, it often forms a closure, remembering the outer scope's variables."
+    },
+    {
+      q: "What is the output of: x = 5; def f(): global x; x = x + 10; f(); print(x)?",
+      opts: ["5", "10", "15", "Error"],
+      ans: 2,
+      fb: "global x lets the function modify the global x. 5 + 10 = 15."
+    },
+    {
+      q: "Which built-in Python function selects elements that satisfy a condition?",
+      opts: ["map()", "select()", "filter()", "reduce()"],
+      ans: 2,
+      fb: "filter() selects only the elements for which the function returns True."
+    },
+    {
+      q: "What is the correct syntax for a lambda with two arguments that returns their sum?",
+      opts: ["lambda x, y: x + y", "lambda (x, y): x + y", "def lambda(x, y): x + y", "lambda x + y"],
+      ans: 0,
+      fb: "Multiple arguments in a lambda are separated by commas: lambda x, y: x + y."
+    },
+    {
+      q: "In Python, functions are treated as first-class objects. What does this mean?",
+      opts: ["They run faster than other code", "They can be assigned to variables, passed as arguments, and returned", "They can only be used once", "They automatically become global"],
+      ans: 1,
+      fb: "First-class objects can be stored in variables, passed as arguments, and returned from other functions."
+    },
+    {
+      q: "What happens if you try to modify an outer variable inside a nested function without using nonlocal?",
+      opts: ["It modifies the outer variable", "Python raises an UnboundLocalError", "It creates a new local variable inside the inner function", "It automatically uses nonlocal"],
+      ans: 2,
+      fb: "Without nonlocal, Python treats the assignment as creating a new local variable, not modifying the outer one."
+    },
+
+    { q:"What three conditions are needed to form a closure?", opts:["Global variable, return, and a loop","Nested function, reference to outer variable, and outer returns the inner","Two functions, a class, and a decorator","A lambda, a list, and a loop"], ans:1, fb:"All three are required: a nested function, reference to an outer variable, and the outer function returning the inner." },
+    { q:"What does the E in the LEGB rule stand for?", opts:["External","Enclosing","Explicit","Extended"], ans:1, fb:"E stands for Enclosing scope, which covers variables in any outer function and is what enables closures." },
+    { q:"What does map() return in Python 3?", opts:["A list","A tuple","A map object (iterator)","A dictionary"], ans:2, fb:"In Python 3, map() returns a lazy iterator. Wrap it with list() to get a plain list." },
+    { q:"What does list(filter(None, [0, 1, '', 'hi', [], [1]])) return?", opts:["[0,1,'','hi',[],[1]]","[1,'hi',[1]]","[0,'',[]]","Error"], ans:1, fb:"Passing None keeps only truthy values: 1, 'hi', and [1]. Falsy values 0, empty string, and empty list are removed." },
+    { q:"Which of the following creates a closure?", opts:["def f(): pass","x = lambda: 5","def outer(): x=1; def inner(): return x; return inner","class A: pass"], ans:2, fb:"A closure forms when outer defines inner, inner references x, and outer returns inner." },
+    { q:"What is the output of: double=multiplier(2); print(double(7)) where multiplier(n) returns lambda x: x*n?", opts:["7","9","14","Error"], ans:2, fb:"n is 2 from the closure. double(7) = 7 * 2 = 14." },
+    { q:"Which built-in function sorts a list of tuples by the second element?", opts:["map()","filter()","sorted() with a key lambda","list()"], ans:2, fb:"sorted(data, key=lambda x: x[1]) sorts by the second element of each tuple." },
+    { q:"What is the output of list(map(lambda x: x+1, [1,2,3]))?", opts:["[1,2,3]","[2,3,4]","[0,1,2]","[1,4,9]"], ans:1, fb:"lambda x: x+1 adds 1 to each element, giving [2,3,4]." },
+    { q:"What does chaining filter then map do?", opts:["It sorts a list","It first selects matching elements then transforms them","It first transforms then selects","It does nothing"], ans:1, fb:"filter selects elements first, then map transforms each selected element." },
+    { q:"What is the correct lambda for two arguments returning their product?", opts:["lambda x,y: x*y","lambda (x,y): x*y","def lambda(x,y): x*y","lambda x*y"], ans:0, fb:"Multiple arguments in a lambda are separated by commas: lambda x, y: x * y." },
+
+  ];
+
+  function shuffle(arr) {
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+  }
+
+  let answeredCount = 0;
+  let correctCount = 0;
+  let totalShown = 0;
+
+  function loadQuiz() {
+    const container = document.getElementById('quiz-container');
+    const summary = document.getElementById('score-summary');
+    summary.style.display = 'none';
+    answeredCount = 0;
+    correctCount = 0;
+
+    const selected = shuffle([...allQuestions]).slice(0, 10);
+    totalShown = selected.length;
+    container.innerHTML = '';
+
+    selected.forEach((q, qi) => {
+      const block = document.createElement('div');
+      block.className = 'question-block';
+      block.id = 'qb' + qi;
+
+      const shuffledOpts = shuffle(q.opts.map((o, i) => ({ text: o, orig: i })));
+      const correctNewIdx = shuffledOpts.findIndex(o => o.orig === q.ans);
+
+      block.innerHTML = `
+        <div class="question-text">Q${qi + 1}. ${q.q}</div>
+        <div class="options" id="opts${qi}">
+          ${shuffledOpts.map((o, oi) =>
+            `<button class="option-btn" onclick="answer(${qi}, ${oi}, ${correctNewIdx}, '${q.fb.replace(/'/g,"\\'")}', this)">${o.text}</button>`
+          ).join('')}
+        </div>
+        <div class="feedback" id="fb${qi}"></div>
+      `;
+      container.appendChild(block);
+    });
+  }
+
+  function answer(qi, chosen, correct, fb, btn) {
+    const block = document.getElementById('qb' + qi);
+    const buttons = block.querySelectorAll('.option-btn');
+    const feedbackEl = document.getElementById('fb' + qi);
+
+    buttons.forEach(b => b.disabled = true);
+
+    if (chosen === correct) {
+      btn.classList.add('correct');
+      block.classList.add('answered-correct');
+      feedbackEl.textContent = 'Correct. ' + fb;
+      feedbackEl.className = 'feedback correct-fb';
+      correctCount++;
+    } else {
+      btn.classList.add('wrong');
+      buttons[correct].classList.add('correct');
+      block.classList.add('answered-wrong');
+      feedbackEl.textContent = 'Not quite. ' + fb;
+      feedbackEl.className = 'feedback wrong-fb';
+    }
+
+    answeredCount++;
+    if (answeredCount === totalShown) {
+      const summary = document.getElementById('score-summary');
+      summary.style.display = 'block';
+      document.getElementById('score-text').textContent =
+        `You answered ${correctCount} out of ${totalShown} questions correctly.`;
+      summary.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+  }
+
+  loadQuiz();
+</script>
+</body>
+</html>
